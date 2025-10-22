@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kutemukan — ReCuan (Website)</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Poppins font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --rc-green: #2E8B57;
+      --rc-green-2: #A8E6CF;
+      --rc-gold: #F9A825;
+      --rc-dark: #1B4332;
+      --rc-muted: #E0E0E0;
+    }
+    body { font-family: 'Poppins', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: linear-gradient(180deg,#F7FFF7 0%, #FFFFFF 60%); color: #0f172a; }
+    .rc-btn { background: linear-gradient(90deg,var(--rc-green),#2bb06a); color:white; }
+    .rc-card { background: white; border-radius: 14px; box-shadow: 0 8px 24px rgba(11,45,23,0.06); }
+    .feature-badge { width:52px; height:52px; border-radius:12px; display:grid; place-items:center; color:white; font-weight:700; }
+    .drop-point { width:18px; height:18px; background:var(--rc-gold); border-radius:999px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#1B4332; font-weight:700; box-shadow:0 4px 10px rgba(0,0,0,0.08)}
+    .truck { width:48px; height:48px; transform: translate(-50%,-50%); transition: transform 0.6s linear; position:absolute }
+    /* desktop map area */
+    #mapBox { background: linear-gradient(180deg,#cfeed6,#bff0c8); border-radius:12px; min-height:320px; position:relative; overflow:hidden; }
+    /* responsive container width */
+    .container-md { max-width:1100px; margin-left:auto; margin-right:auto;}
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="bg-white sticky top-0 z-40 shadow-sm">
+    <div class="container-md mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <img src="logo.png" alt="ReCuan Logo" class="w-14 h-14 object-cover rounded-md shadow-sm" onerror="this.style.display='none'"/>
+        <div>
+          <div class="font-bold text-xl" style="color:var(--rc-dark)">ReCuan — Kutemukan</div>
+          <div class="text-xs text-gray-500">Kumpul • Tukar • Mudah — Kan Untung!</div>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center gap-6 text-sm">
+        <a href="#home" class="text-[var(--rc-dark)] hover:text-[var(--rc-green)]">Beranda</a>
+        <a href="#fitur" class="text-gray-600 hover:text-[var(--rc-green)]">Fitur</a>
+        <a href="#map" class="text-gray-600 hover:text-[var(--rc-green)]">Peta</a>
+        <a href="#reward" class="text-gray-600 hover:text-[var(--rc-green)]">Reward</a>
+        <a href="#team" class="text-gray-600 hover:text-[var(--rc-green)]">Tentang</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="btnLogin" class="px-4 py-2 rounded-md border border-[var(--rc-green)] text-[var(--rc-green)] bg-white hidden md:inline">Masuk</button>
+        <button onclick="scrollToSection('setorSection')" class="px-4 py-2 rounded-md rc-btn text-sm">Mulai Sekarang</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header id="home" class="container-md mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+    <div>
+      <h1 class="text-4xl md:text-5xl font-extrabold leading-tight" style="color:var(--rc-dark)">Ubah Sampah Jadi <span style="color:var(--rc-green)">Cuan</span> — Bersihkan Medan Bersama</h1>
+      <p class="mt-4 text-gray-600 max-w-lg">Kutemukan (ReCuan) membantu warga Medan menukar sampah mereka menjadi koin yang bisa ditukar, sambil belajar di Museum Sampah. Mudah, transparan, dan bernilai ekonomi.</p>
+
+      <div class="mt-6 flex gap-3">
+        <button onclick="scrollToSection('setorSection')" class="px-5 py-3 rounded-lg rc-btn text-sm">Setor Sekarang</button>
+        <a href="#fitur" class="px-5 py-3 rounded-lg border border-gray-200 text-sm">Pelajari Lebih Lanjut</a>
+      </div>
+
+      <div class="mt-8 grid grid-cols-2 gap-3">
+        <div class="rc-card p-4 flex items-center gap-3">
+          <div class="feature-badge bg-[var(--rc-green)]">🏆</div>
+          <div>
+            <div class="text-sm font-semibold">Reward Nyata</div>
+            <div class="text-xs text-gray-500">Tukar koin dengan voucher & tiket museum</div>
+          </div>
+        </div>
+        <div class="rc-card p-4 flex items-center gap-3">
+          <div class="feature-badge bg-[var(--rc-gold)]">♻️</div>
+          <div>
+            <div class="text-sm font-semibold">Ekonomi Sirkular</div>
+            <div class="text-xs text-gray-500">Dukung UMKM daur ulang lokal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-first md:order-last">
+      <div class="rc-card p-6">
+        <h3 class="text-lg font-semibold mb-3">Ringkasan Akun</h3>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-xs text-gray-500">Saldo Koin</p>
+            <h2 id="coinBalanceHero" class="text-3xl font-bold text-[var(--rc-gold)]">0 Koin</h2>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-gray-500">Sampah Terselamatkan</p>
+            <h3 id="savedTotalHero" class="text-xl font-semibold text-[var(--rc-green)]">0 kg</h3>
+          </div>
+        </div>
+
+        <!-- quick form small -->
+        <div id="setorQuick" class="space-y-2">
+          <label class="text-xs text-gray-600">Setor Cepat</label>
+          <select id="quickCat" class="w-full p-2 border rounded">
+            <option value="">— Pilih Kategori —</option>
+            <option>Organik</option>
+            <option>Anorganik</option>
+            <option>B3</option>
+            <option>Residu</option>
+          </select>
+          <input id="quickKg" type="number" placeholder="Berat (kg)" class="w-full p-2 border rounded" />
+          <div class="flex gap-2">
+            <button onclick="quickSetor()" class="flex-1 py-2 rounded-lg rc-btn">Setor</button>
+            <button onclick="navToTab('map')" class="py-2 px-3 rounded-lg border border-[var(--rc-green)] text-[var(--rc-green)]">Lihat Peta</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="mt-4 rc-card p-4">
+        <h4 class="font-semibold mb-2">Jadwal Terdekat</h4>
+        <ul class="text-sm text-gray-700">
+          <li class="py-1 flex justify-between">Medan Johor <span class="font-medium">Senin</span></li>
+          <li class="py-1 flex justify-between">Medan Tembung <span class="font-medium">Selasa</span></li>
+          <li class="py-1 flex justify-between">Medan Selayang <span class="font-medium">Rabu</span></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <!-- FEATURES -->
+  <section id="fitur" class="container-md mx-auto px-6 py-10">
+    <h2 class="text-2xl font-bold mb-4" style="color:var(--rc-dark)">Fitur Utama Kutemukan</h2>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="rc-card p-5">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-lg bg-[var(--rc-green)] flex items-center justify-center text-white text-xl">🌿</div>
+          <div>
+            <div class="font-semibold">Organik</div>
+            <div class="text-sm text-gray-500">Sisa makanan → Kompos / pupuk</div>
+          </div>
+        </div>
+      </div>
+      <div class="rc-card p-5">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-lg bg-[#4DA6FF] flex items-center justify-center text-white text-xl">♻️</div>
+          <div>
+            <div class="font-semibold">Anorganik</div>
+            <div class="text-sm text-gray-500">Plastik & kardus → Kerajinan / bahan baku</div>
+          </div>
+        </div>
+      </div>
+      <div class="rc-card p-5">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-lg bg-[#FF6B6B] flex items-center justify-center text-white text-xl">⚠️</div>
+          <div>
+            <div class="font-semibold">B3</div>
+            <div class="text-sm text-gray-500">Logam & baterai → Pemulihan material</div>
+          </div>
+        </div>
+      </div>
+      <div class="rc-card p-5">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-lg bg-[var(--rc-muted)] flex items-center justify-center text-[var(--rc-dark)] text-xl">🗑️</div>
+          <div>
+            <div class="font-semibold">Residu</div>
+            <div class="text-sm text-gray-500">Tisu / popok → Pengolahan RDF / pemanfaatan</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE: Setor & Map side-by-side -->
+  <section id="setorSection" class="container-md mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Setor form -->
+    <div class="rc-card p-6">
+      <h3 class="text-lg font-semibold mb-3">Form Setor Sampah</h3>
+      <p class="text-sm text-gray-500 mb-4">Pilih kategori, masukkan berat, dan unggah foto. Koin akan otomatis dikalkulasi.</p>
+
+      <form id="setorFormDesktop" onsubmit="submitSetorDesktop(event)" class="space-y-4">
+        <div>
+          <label class="text-sm text-gray-600">Kategori</label>
+          <select id="catDesktop" class="w-full p-3 border rounded">
+            <option value="">— Pilih Kategori —</option>
+            <option value="Organik">Organik</option>
+            <option value="Anorganik">Anorganik</option>
+            <option value="B3">B3</option>
+            <option value="Residu">Residu</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-sm text-gray-600">Berat (kg)</label>
+          <input id="kgDesktop" type="number" min="0.1" step="0.1" required class="w-full p-3 border rounded" placeholder="Contoh: 1.5">
+        </div>
+
+        <div>
+          <label class="text-sm text-gray-600">Foto (opsional)</label>
+          <input id="photoDesktop" type="file" accept="image/*" class="w-full text-sm" />
+        </div>
+
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs text-gray-500">Perkiraan Koin</p>
+            <p id="estCoinDesktop" class="text-xl font-bold text-[var(--rc-gold)]">0</p>
+          </div>
+          <div class="flex gap-3">
+            <button type="submit" class="px-4 py-2 rounded-md rc-btn">Konfirmasi Setor</button>
+            <button type="button" onclick="clearFormDesktop()" class="px-4 py-2 rounded-md border">Reset</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="mt-6 text-sm text-gray-600">
+        <strong>Tips:</strong> Kategorikan sampah dengan benar agar mendapat poin sesuai nilai dan dapat diproses oleh mitra kami.
+      </div>
+    </div>
+
+    <!-- Map -->
+    <div class="rc-card p-4">
+      <h3 class="text-lg font-semibold mb-3">Peta Titik Kumpul & Truk</h3>
+      <div id="mapBox" class="p-6 mb-4">
+        <!-- decorative path (svg) -->
+        <svg style="position:absolute; inset:0; pointer-events:none;" viewBox="0 0 1000 600" preserveAspectRatio="none">
+          <path d="M40 520 C250 420 500 200 940 80" stroke="rgba(11,45,23,0.12)" stroke-width="30" fill="none" stroke-linecap="round"/>
+        </svg>
+
+        <!-- drop points -->
+        <div class="drop-point" id="dpA" style="left:8%; top:78%;">1</div>
+        <div class="drop-point" id="dpB" style="left:34%; top:62%;">2</div>
+        <div class="drop-point" id="dpC" style="left:62%; top:40%;">3</div>
+        <div class="drop-point" id="dpD" style="left:86%; top:20%;">4</div>
+
+        <!-- truck -->
+        <div id="truckDesktop" class="truck" style="left:8%; top:78%;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-full h-full">
+            <rect x="2" y="20" rx="3" ry="3" width="40" height="24" fill="var(--rc-green)"></rect>
+            <rect x="42" y="28" rx="2" ry="2" width="18" height="14" fill="#155e3c"></rect>
+            <circle cx="18" cy="48" r="4" fill="#222" />
+            <circle cx="46" cy="48" r="4" fill="#222" />
+          </svg>
+        </div>
+
+      </div>
+
+      <div class="flex items-center justify-between text-sm text-gray-600">
+        <div><strong>Truk:</strong> <span id="truckPosDesktop">Medan Johor</span></div>
+        <div><strong>ETD:</strong> <span id="etdDesktop">~2 jam</span></div>
+        <div><button class="px-3 py-1 rounded bg-[var(--rc-green-2)] text-[var(--rc-dark)]" onclick="jumpToDrop('dpB')">Atur Setor</button></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- REWARD / COINS -->
+  <section id="reward" class="container-md mx-auto px-6 py-10">
+    <div class="rc-card p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-semibold">Koin & Reward</h3>
+          <p class="text-sm text-gray-600">Tukar koin dengan tiket museum, voucher belanja, atau merchandise ReCuan.</p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-gray-500">Saldo</p>
+          <h2 id="coinBalanceReward" class="text-2xl font-bold text-[var(--rc-gold)]">0 Koin</h2>
+        </div>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-4 border rounded">
+          <div class="text-sm font-semibold">Tiket Museum</div>
+          <div class="text-xs text-gray-500">Tukar 100 Koin</div>
+          <button class="mt-3 px-3 py-2 rounded bg-[var(--rc-green)] text-white" onclick="tryRedeem(100)">Tukar</button>
+        </div>
+        <div class="p-4 border rounded">
+          <div class="text-sm font-semibold">Voucher Makanan</div>
+          <div class="text-xs text-gray-500">Tukar 50 Koin</div>
+          <button class="mt-3 px-3 py-2 rounded bg-[var(--rc-green)] text-white" onclick="tryRedeem(50)">Tukar</button>
+        </div>
+        <div class="p-4 border rounded">
+          <div class="text-sm font-semibold">Merchandise</div>
+          <div class="text-xs text-gray-500">Tukar 80 Koin</div>
+          <button class="mt-3 px-3 py-2 rounded bg-[var(--rc-green)] text-white" onclick="tryRedeem(80)">Tukar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="team" class="container-md mx-auto px-6 py-10">
+    <h2 class="text-2xl font-bold mb-4">Tim ReCuan</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="rc-card p-6 text-center">
+        <div class="w-24 h-24 rounded-full mx-auto bg-[var(--rc-green)] text-white flex items-center justify-center font-bold text-xl">TS</div>
+        <h4 class="mt-3 font-semibold">Tasya</h4>
+        <p class="text-xs text-gray-500">CEO / Strategi Bisnis & Investor Relations</p>
+      </div>
+      <div class="rc-card p-6 text-center">
+        <div class="w-24 h-24 rounded-full mx-auto bg-[var(--rc-green-2)] text-[var(--rc-dark)] flex items-center justify-center font-bold text-xl">RM</div>
+        <h4 class="mt-3 font-semibold">Romian</h4>
+        <p class="text-xs text-gray-500">COO / Operasional & Klasifikasi Sampah</p>
+      </div>
+      <div class="rc-card p-6 text-center">
+        <div class="w-24 h-24 rounded-full mx-auto bg-[var(--rc-gold)] text-[var(--rc-dark)] flex items-center justify-center font-bold text-xl">JY</div>
+        <h4 class="mt-3 font-semibold">Jay</h4>
+        <p class="text-xs text-gray-500">CTO / Teknologi & Inovasi Produk Daur Ulang</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-white mt-12 border-t">
+    <div class="container-md mx-auto px-6 py-8 flex flex-col md:flex-row justify-between items-start gap-6">
+      <div>
+        <div class="font-bold text-lg" style="color:var(--rc-dark)">ReCuan — Kutemukan</div>
+        <p class="text-sm text-gray-600 mt-2 max-w-md">Kumpulkan sampahmu, tukar koin, dan kunjungi Museum ReCuan. Bersama kita wujudkan Medan yang bersih dan bernilai.</p>
+      </div>
+      <div class="text-sm text-gray-600">
+        <div><strong>Kontak</strong></div>
+        <div class="mt-2">Email: hello@recuan.id</div>
+        <div>Instagram: @recuan_id</div>
+        <div class="mt-4 text-xs text-gray-400">© ReCuan 2025</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS: interactivity and localStorage -->
+  <script>
+    // ----- state in localStorage -----
+    const STORAGE_KEY = 'kutemukan_web_v1';
+    function loadState(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) {
+        const base = { coins:0, totalKg:0, history: [] };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
+        return base;
+      }
+      try { return JSON.parse(raw); } catch(e){ return { coins:0, totalKg:0, history:[] } }
+    }
+    function saveState(st){ localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); }
+
+    let state = loadState();
+
+    function refreshAll(){
+      document.getElementById('coinBalanceHero').innerText = state.coins + ' Koin';
+      document.getElementById('coinBalanceReward').innerText = state.coins + ' Koin';
+      document.getElementById('coinBalance').innerText && (document.getElementById('coinBalance').innerText = state.coins + ' Koin');
+      document.getElementById('savedTotalHero').innerText = state.totalKg + ' kg';
+      document.getElementById('savedTotal') && (document.getElementById('savedTotal').innerText = state.totalKg + ' kg');
+      renderHistoryDesktop();
+    }
+
+    function renderHistoryDesktop(){
+      // small: create a modal-like quick history or append to reward area
+      const container = document.querySelector('#reward .history') || null;
+      // render simple in console (we'll show in profile area via separate function)
+      const listArea = document.getElementById('historyListDesktop');
+      // not present by default; we render under reward as list if needed
+    }
+
+    refreshAll();
+
+    // quick setoran from hero
+    function quickSetor(){
+      const cat = document.getElementById('quickCat').value;
+      const kg = parseFloat(document.getElementById('quickKg').value) || 0;
+      if(!cat || kg <= 0){ alert('Pilih kategori & masukkan berat.'); return; }
+      const coin = calcCoin(cat, kg);
+      addRecord(cat, kg, coin);
+      alert('Setor tercatat. +'+coin+' Koin');
+      refreshAll();
+    }
+
+    // desktop form
+    document.getElementById('catDesktop').addEventListener('change', ()=> updateEstDesktop());
+    document.getElementById('kgDesktop').addEventListener('input', ()=> updateEstDesktop());
+
+    function updateEstDesktop(){
+      const cat = document.getElementById('catDesktop').value;
+      const kg = parseFloat(document.getElementById('kgDesktop').value) || 0;
+      const est = calcCoin(cat, kg);
+      document.getElementById('estCoinDesktop').innerText = est;
+    }
+
+    function calcCoin(cat, kg){
+      if(!cat || kg <= 0) return 0;
+      let mult = 5;
+      if(cat === 'Organik') mult = 4;
+      if(cat === 'Anorganik') mult = 6;
+      if(cat === 'B3') mult = 20;
+      if(cat === 'Residu') mult = 8;
+      return Math.round(kg * mult);
+    }
+
+    function submitSetorDesktop(e){
+      e.preventDefault();
+      const cat = document.getElementById('catDesktop').value;
+      const kg = parseFloat(document.getElementById('kgDesktop').value) || 0;
+      if(!cat || kg <= 0){ alert('Lengkapi kategori & berat.'); return; }
+      const coin = calcCoin(cat, kg);
+      addRecord(cat, kg, coin);
+      document.getElementById('setorFormDesktop').reset();
+      document.getElementById('estCoinDesktop').innerText = '0';
+      alert('Terima kasih! Setoran tercatat. +' + coin + ' Koin');
+      refreshAll();
+      // optional: scroll to reward
+      document.getElementById('reward').scrollIntoView({behavior:'smooth'});
+    }
+
+    function addRecord(category, weight, coin){
+      const item = { id:Date.now(), category, weight:+(+weight).toFixed(2), coin, date: new Date().toLocaleString() };
+      state.history.push(item);
+      state.coins += coin;
+      state.totalKg = +(state.totalKg + weight).toFixed(2);
+      saveState(state);
+    }
+
+    function clearFormDesktop(){
+      document.getElementById('setorFormDesktop').reset();
+      document.getElementById('estCoinDesktop').innerText = '0';
+    }
+
+    // redeem
+    function tryRedeem(cost){
+      if(state.coins < cost){ alert('Saldo koin kurang.'); return; }
+      if(!confirm('Tukar '+cost+' koin?')) return;
+      state.coins -= cost;
+      saveState(state);
+      alert('Penukaran berhasil (mock).');
+      refreshAll();
+    }
+
+    // nav helpers
+    function scrollToSection(id){
+      document.getElementById(id).scrollIntoView({behavior:'smooth'});
+    }
+    function navToTab(name){
+      if(name === 'map') scrollToSection('mapBox');
+    }
+
+    // MAP simulation (desktop)
+    const truckDesktop = document.getElementById('truckDesktop');
+    const positionsDesktop = [
+      {name:'Medan Johor', left:'8%', top:'78%'},
+      {name:'Pos 2 - Pasar Johor', left:'34%', top:'62%'},
+      {name:'Medan Tembung', left:'62%', top:'40%'},
+      {name:'Medan Selayang', left:'86%', top:'20%'}
+    ];
+    let tIndex = 0;
+    let tTimer = null;
+    function startTruckDesktop(){
+      updateTruckDesktop();
+      if(tTimer) clearInterval(tTimer);
+      tTimer = setInterval(()=>{ tIndex = (tIndex+1) % positionsDesktop.length; updateTruckDesktop(); }, 4000);
+    }
+    function updateTruckDesktop(){
+      const p = positionsDesktop[tIndex];
+      truckDesktop.style.left = p.left;
+      truckDesktop.style.top = p.top;
+      document.getElementById('truckPosDesktop').innerText = p.name;
+      document.getElementById('etdDesktop').innerText = (Math.floor(Math.random()*3)+1) + ' jam';
+    }
+    // start simulation when visible on screen
+    startTruckDesktop();
+
+    function jumpToDrop(id){
+      const el = document.getElementById(id);
+      if(!el) return;
+      // flash highlight
+      el.animate([{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:700});
+    }
+
+    // Profile & Reset
+    // We'll show summary via alerts or simple updates
+    // Add quick profile stats update
+    function showProfileStats(){
+      alert('Total setoran: ' + state.totalKg + ' kg\\nSaldo koin: ' + state.coins + ' Koin\\nJumlah transaksi: ' + state.history.length);
+    }
+
+    // Reset (dev)
+    function resetAllData(){
+      if(!confirm('Hapus semua data aplikasi (localStorage)?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      refreshAll();
+      alert('Data direset.');
+    }
+
+    // small UI additions: update hero quick balances
+    // add coinBalance element if missing
+    if(!document.getElementById('coinBalance')) {
+      // create hidden reference for compatibility (some pages may reference)
+      const el = document.createElement('div'); el.id='coinBalance'; el.style.display='none'; document.body.appendChild(el);
+    }
+    // on load refresh
+    refreshAll();
+
+    // expose reset for profile
+    window.resetApp = resetAllData;
+
+  </script>
+
+</body>
+</html>
